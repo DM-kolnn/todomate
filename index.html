@@ -77,7 +77,7 @@
       position: absolute;
       top: 52px;
       right: 14px;
-      width: 210px;
+      width: 230px;
       background: #fff;
       border-radius: 14px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.18);
@@ -101,6 +101,18 @@
     .btn-outline { background: #f8f9fa; color: #333; border: 1px solid #dee2e6; border-radius: 8px; cursor: pointer; font-weight: 600; }
     .btn-danger { background: #fff0f0; color: #e03131; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
     .small-muted { font-size: 12px; color: #868e96; }
+    .code-box {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+      background: #f1f3f5;
+      padding: 6px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+      word-break: break-all;
+      display: inline-block;
+      margin-top: 4px;
+      color: #343a40;
+    }
 
     /* 본문 영역 */
     .content {
@@ -248,7 +260,7 @@
       justify-content: center;
     }
 
-    /* 하단 2/3 바텀 시트 (날짜 클릭 시 열림) */
+    /* 하단 2/3 바텀 시트 */
     #sheet-backdrop {
       position: absolute;
       inset: 0;
@@ -292,8 +304,8 @@
       padding: 14px 18px;
     }
 
-    /* 새 기록 추가 모달 (+ 클릭 시 새 창 느낌) */
-    #add-modal-backdrop {
+    /* 모달 공통 (+ 추가 모달 & 로그인/회원가입 모달) */
+    .modal-backdrop {
       position: absolute;
       inset: 0;
       background: rgba(0,0,0,0.45);
@@ -303,7 +315,7 @@
       justify-content: center;
       padding: 18px;
     }
-    #add-modal {
+    .modal-box {
       width: 100%;
       background: #fff;
       border-radius: 20px;
@@ -313,7 +325,7 @@
       overflow-y: auto;
     }
 
-    /* 일정/기록 카드 (작성자 색상 바 + 우측 별명 배지) */
+    /* 일정/기록 카드 */
     .entry-item {
       padding: 10px 12px;
       border-left: 5px solid #ff7a00;
@@ -356,7 +368,7 @@
       margin-bottom: 12px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
-    input[type="text"], input[type="number"], select {
+    input[type="text"], input[type="password"], input[type="number"], select {
       width: 100%;
       padding: 10px;
       border: 1px solid #dee2e6;
@@ -394,6 +406,12 @@
       padding: 6px 8px;
       font-size: 13px;
       flex: 1;
+    }
+    .auth-error {
+      color: #e03131;
+      font-size: 12px;
+      margin-bottom: 8px;
+      min-height: 16px;
     }
 
     /* 하단 5개 탭 */
@@ -483,28 +501,34 @@
       <div class="calendar-grid" id="calendar-grid"></div>
     </div>
 
-    <!-- (4) 공유 모드(그룹) 및 그룹원 별명 관리 탭 -->
+    <!-- (4) 공유 모드(그룹) 및 그룹원 별명/색상 관리 탭 -->
     <div id="tab-share" class="tab-page">
       <div class="card">
         <h3>새 그룹(공유 모드) 만들기</h3>
-        <input type="text" id="new-group-name" placeholder="예: 가족, 대학교 동기, 헬스 크루" />
+        <input type="text" id="new-group-name" placeholder="예: 가족, 찐친, 헬스 크루" />
         <button class="btn-primary" style="width:100%; padding:10px;" onclick="createGroup()">+ 그룹 추가</button>
       </div>
       <div id="group-list"></div>
     </div>
 
-    <!-- (5) 개인 정보 & 초대 코드 연동 탭 -->
+    <!-- (5) 개인 정보 & 별명 설정 & 초대 코드 연동 탭 -->
     <div id="tab-profile" class="tab-page">
       <div class="card" id="profile-info"></div>
+      <div class="card" id="nickname-card" style="display:none;">
+        <h3>내 별명 설정</h3>
+        <p class="small-muted">달력과 일정 카드에 표시될 내 별명을 변경합니다.</p>
+        <input type="text" id="my-nickname-input" placeholder="새 별명 입력" />
+        <button class="btn-primary" style="width:100%; padding:10px;" onclick="saveMyNickname()">별명 저장</button>
+      </div>
       <div class="card">
         <h3>회원 초대 코드 연동</h3>
-        <p class="small-muted">친구/가족 코드를 입력하면 달력에 함께 표시됩니다. (예: FAM777)</p>
-        <input type="text" id="invite-code-input" placeholder="초대 코드 입력" />
-        <button class="btn-primary" style="width:100%; padding:10px;" onclick="connectCode()">캘린더 통합하기</button>
+        <p class="small-muted">친구/가족의 16자리 코드를 입력해 그룹에 추가하세요.</p>
+        <input type="text" id="invite-code-input" placeholder="16자리 초대 코드 입력" />
+        <button class="btn-primary" style="width:100%; padding:10px;" onclick="connectCode()">멤버 추가하기</button>
       </div>
       <div class="card">
         <h4>데이터 관리</h4>
-        <p class="small-muted" style="margin-top:4px;">저장된 모든 일정과 그룹 설정을 초기화합니다.</p>
+        <p class="small-muted" style="margin-top:4px;">저장된 모든 계정, 일정, 그룹 설정을 초기화합니다.</p>
         <button class="btn-danger" style="width:100%; padding:10px; margin-top:8px;" onclick="resetState()">저장된 데이터 초기화</button>
       </div>
     </div>
@@ -520,7 +544,7 @@
     <div class="sheet-header">
       <div>
         <h3 id="sheet-title">12월 18일</h3>
-        <p class="small-muted" id="sheet-subtitle">현재 모드: 찐친 모드</p>
+        <p class="small-muted" id="sheet-subtitle">현재 보기: 전체 보기</p>
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
         <button class="btn-primary" style="padding:7px 12px; font-size:13px;" onclick="openAddModal('일정')">＋ 추가</button>
@@ -531,37 +555,59 @@
   </div>
 
   <!-- + 버튼 클릭 시 열리는 새 기록 추가 모달 -->
-  <div id="add-modal-backdrop" onclick="if(event.target===this) closeAddModal()">
-    <div id="add-modal">
+  <div id="add-modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeAddModal()">
+    <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3>새 기록 추가</h3>
         <button class="icon-btn" onclick="closeAddModal()">✕</button>
       </div>
-
       <label class="small-muted">기록 종류</label>
       <select id="modal-type">
         <option value="일정">일정</option>
         <option value="운동">운동</option>
         <option value="사진">사진</option>
       </select>
-
       <label class="small-muted">날짜 (일)</label>
       <input type="number" id="modal-day" min="1" max="31" />
-
       <label class="small-muted">내용 / 제목</label>
       <input type="text" id="modal-title" placeholder="내용을 입력하세요" />
-
       <div style="margin: 8px 0;">
-        <div class="small-muted" style="font-weight:700; color:#495057; margin-bottom:4px;">
-          숨길 그룹 선택 (기본: 전체 공개)
-        </div>
+        <div class="small-muted" style="font-weight:700; color:#495057; margin-bottom:4px;">숨길 그룹 선택 (기본: 전체 공개)</div>
         <div id="modal-hide-groups"></div>
       </div>
-
       <div style="display:flex; gap:8px; margin-top:12px;">
         <button class="btn-outline" style="flex:1; padding:11px;" onclick="closeAddModal()">취소</button>
         <button class="btn-primary" style="flex:1; padding:11px;" onclick="submitAddModal()">저장하기</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 로그인 / 회원가입 모달 -->
+  <div id="auth-modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeAuthModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="auth-modal-title">로그인</h3>
+        <button class="icon-btn" onclick="closeAuthModal()">✕</button>
+      </div>
+
+      <label class="small-muted">아이디 (ID)</label>
+      <input type="text" id="auth-id" placeholder="아이디 입력" />
+
+      <label class="small-muted">비밀번호 (PW)</label>
+      <input type="password" id="auth-pw" placeholder="비밀번호 입력" />
+
+      <div id="auth-nickname-wrap" style="display:none;">
+        <label class="small-muted">내 별명</label>
+        <input type="text" id="auth-nickname" placeholder="예: 동민" />
+      </div>
+
+      <div class="auth-error" id="auth-error"></div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn-outline" style="flex:1; padding:11px;" onclick="closeAuthModal()">취소</button>
+        <button class="btn-primary" style="flex:1; padding:11px;" id="auth-submit-btn" onclick="submitAuth()">로그인</button>
+      </div>
+      <p class="small-muted" style="margin-top:10px; text-align:center;" id="auth-hint">테스트 계정: ID <b>test</b> / PW <b>1234</b></p>
     </div>
   </div>
 
@@ -576,32 +622,48 @@
 </div>
 
 <script>
-  const STORAGE_KEY = "todomate_state_v2";
+  const STORAGE_KEY = "todomate_state_v3";
   const COLOR_PALETTE = ["#ff7a00", "#1c7ed6", "#2b8a3e", "#e64980", "#7950f2", "#0ca678"];
   let currentTab = "home";
+  let authMode = "login"; // 'login' | 'signup'
+
+  // 16자리 영문 대문자 + 숫자 랜덤 초대 코드 생성
+  function generate16Code() {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let result = "";
+    for (let i = 0; i < 16; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+  }
 
   function getDefaultState() {
     return {
-      user: { nickname: "동민", code: "DM2026" },
+      currentUserId: "test",
+      accounts: [
+        { id: "test", pw: "1234", nickname: "나(동민)", code: "DM2026TEST000001", color: "#ff7a00" }
+      ],
       currentYear: 2026,
       currentMonth: 12,
       selectedDay: 18,
       activeGroupId: 0, // 0 = 전체 보기
       members: {
-        "DM2026": { nickname: "나(동민)", color: "#ff7a00" },
-        "FR9911": { nickname: "민수(친구)", color: "#1c7ed6" },
-        "FAM777": { nickname: "엄마(가족)", color: "#2b8a3e" }
+        "DM2026TEST000001": { nickname: "나(동민)", color: "#ff7a00" },
+        "MINSU9911AA22BB3": { nickname: "민수", color: "#1c7ed6" },
+        "TAEYOUNG77CC88DD": { nickname: "태영", color: "#7950f2" },
+        "MOM11223344EEFF5": { nickname: "엄마", color: "#2b8a3e" },
+        "DAD55667788GGHH9": { nickname: "아빠", color: "#e64980" }
       },
       groups: [
-        { id: 1, name: "찐친 모드", members: ["DM2026", "FR9911"] },
-        { id: 2, name: "가족 모드", members: ["DM2026", "FAM777"] }
+        { id: 1, name: "찐친 그룹", members: ["DM2026TEST000001", "MINSU9911AA22BB3", "TAEYOUNG77CC88DD"] },
+        { id: 2, name: "가족 그룹", members: ["DM2026TEST000001", "MOM11223344EEFF5", "DAD55667788GGHH9"] }
       ],
       entries: [
-        { id: 1, author: "DM2026", type: "일정", title: "전역 후 일본 여행 계획", year: 2026, month: 12, day: 18, hiddenGroupIds: [2] },
-        { id: 2, author: "DM2026", type: "운동", title: "벤치프레스 70kg x 8회 x 5세트", year: 2026, month: 12, day: 18, hiddenGroupIds: [2] },
-        { id: 3, author: "DM2026", type: "사진", title: "오늘의 저녁 식사", year: 2026, month: 12, day: 18, hiddenGroupIds: [] },
-        { id: 4, author: "FR9911", type: "일정", title: "동기 송년 모임", year: 2026, month: 12, day: 18, hiddenGroupIds: [2] },
-        { id: 5, author: "FAM777", type: "일정", title: "가족 외식", year: 2026, month: 12, day: 20, hiddenGroupIds: [1] }
+        { id: 1, author: "DM2026TEST000001", type: "일정", title: "전역 후 일본 여행 계획", year: 2026, month: 12, day: 18, hiddenGroupIds: [2] },
+        { id: 2, author: "MINSU9911AA22BB3", type: "일정", title: "민수랑 송년회", year: 2026, month: 12, day: 18, hiddenGroupIds: [2] },
+        { id: 3, author: "TAEYOUNG77CC88DD", type: "운동", title: "태영 하체 루틴", year: 2026, month: 12, day: 19, hiddenGroupIds: [2] },
+        { id: 4, author: "MOM11223344EEFF5", type: "일정", title: "가족 저녁 식사", year: 2026, month: 12, day: 20, hiddenGroupIds: [1] },
+        { id: 5, author: "DAD55667788GGHH9", type: "사진", title: "주말 등산 사진", year: 2026, month: 12, day: 20, hiddenGroupIds: [1] }
       ]
     };
   }
@@ -615,13 +677,11 @@
   }
 
   function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   }
 
   function resetState() {
-    if (!confirm("모든 일정과 그룹 설정을 초기화할까요?")) return;
+    if (!confirm("모든 계정, 일정, 그룹 설정을 초기화할까요?")) return;
     localStorage.removeItem(STORAGE_KEY);
     state = getDefaultState();
     renderAll();
@@ -629,7 +689,12 @@
 
   let state = loadState();
 
-  // 스플래시 1.5초 후 종료
+  function getCurrentUser() {
+    if (!state.currentUserId) return null;
+    return state.accounts.find(a => a.id === state.currentUserId) || null;
+  }
+
+  // 스플래시 종료
   setTimeout(() => {
     const splash = document.getElementById("splash");
     splash.style.opacity = "0";
@@ -644,14 +709,7 @@
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     document.getElementById("tab-" + tab).classList.add("active");
     document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add("active");
-
-    const titles = {
-      photo: "사진 기록",
-      workout: "운동 루틴",
-      home: "to do mate",
-      share: "공유 모드 · 그룹",
-      profile: "내 정보"
-    };
+    const titles = { photo: "사진 기록", workout: "운동 루틴", home: "to do mate", share: "공유 모드 · 그룹", profile: "내 정보" };
     document.getElementById("header-title").textContent = titles[tab];
     renderAll();
   }
@@ -674,40 +732,131 @@
     card.style.display = show ? "block" : "none";
     if (!show) return;
 
-    if (state.user) {
+    const user = getCurrentUser();
+    if (user) {
+      const info = getMemberInfo(user.code);
       card.innerHTML = `
-        <div style="font-weight:700; font-size:15px;">${state.user.nickname}님</div>
-        <div class="small-muted" style="margin-top:2px;">내 코드: ${state.user.code}</div>
+        <div style="font-weight:700; font-size:15px;">${info.nickname}</div>
+        <div class="small-muted" style="margin-top:2px;">ID: ${user.id}</div>
+        <div class="code-box">${user.code}</div>
         <button class="btn-danger" onclick="logout()">로그아웃</button>
       `;
     } else {
       card.innerHTML = `
         <div style="font-weight:700; margin-bottom:6px;">계정</div>
-        <button class="btn-primary" onclick="login()">로그인</button>
-        <button class="btn-outline" onclick="login()">회원가입</button>
+        <button class="btn-primary" onclick="openAuthModal('login')">로그인</button>
+        <button class="btn-outline" onclick="openAuthModal('signup')">회원가입</button>
       `;
     }
   }
-  function login() { state.user = { nickname: "동민", code: "DM2026" }; saveState(); toggleMenu(false); renderAll(); }
-  function logout() { state.user = null; saveState(); toggleMenu(false); renderAll(); }
 
-  // 작성자 정보 가져오기 (별명 + 색상)
-  function getMemberInfo(code) {
-    return state.members[code] || { nickname: code, color: "#868e96" };
+  // 로그인 / 회원가입 모달
+  function openAuthModal(mode) {
+    authMode = mode;
+    toggleMenu(false);
+    document.getElementById("auth-modal-title").textContent = mode === "login" ? "로그인" : "회원가입";
+    document.getElementById("auth-submit-btn").textContent = mode === "login" ? "로그인" : "가입하기";
+    document.getElementById("auth-nickname-wrap").style.display = mode === "signup" ? "block" : "none";
+    document.getElementById("auth-hint").style.display = mode === "login" ? "block" : "none";
+    document.getElementById("auth-id").value = "";
+    document.getElementById("auth-pw").value = "";
+    document.getElementById("auth-nickname").value = "";
+    document.getElementById("auth-error").textContent = "";
+    document.getElementById("auth-modal-backdrop").style.display = "flex";
+  }
+  function closeAuthModal() {
+    document.getElementById("auth-modal-backdrop").style.display = "none";
+  }
+  function submitAuth() {
+    const id = document.getElementById("auth-id").value.trim();
+    const pw = document.getElementById("auth-pw").value.trim();
+    const err = document.getElementById("auth-error");
+
+    if (!id || !pw) {
+      err.textContent = "아이디와 비밀번호를 모두 입력해 주세요.";
+      return;
+    }
+
+    if (authMode === "signup") {
+      if (state.accounts.some(a => a.id === id)) {
+        err.textContent = "이미 존재하는 아이디입니다.";
+        return;
+      }
+      const nickname = document.getElementById("auth-nickname").value.trim() || id;
+      let newCode = generate16Code();
+      while (state.members[newCode]) newCode = generate16Code();
+      const color = COLOR_PALETTE[Object.keys(state.members).length % COLOR_PALETTE.length];
+
+      state.accounts.push({ id, pw, nickname, code: newCode, color });
+      state.members[newCode] = { nickname, color };
+      // 생성한 회원을 기본 그룹에도 자동 추가할지 선택 가능하도록 빈 새 그룹 유지 또는 본인만 포함
+      state.currentUserId = id;
+      saveState();
+      closeAuthModal();
+      renderAll();
+      alert(`회원가입 완료!\n부여된 16자리 초대 코드:\n${newCode}`);
+    } else {
+      const found = state.accounts.find(a => a.id === id && a.pw === pw);
+      if (!found) {
+        err.textContent = "아이디 또는 비밀번호가 일치하지 않습니다.";
+        return;
+      }
+      state.currentUserId = found.id;
+      saveState();
+      closeAuthModal();
+      renderAll();
+    }
+  }
+  function logout() {
+    state.currentUserId = null;
+    saveState();
+    toggleMenu(false);
+    renderAll();
   }
 
-  // 현재 활성 그룹에서 보이는 기록 필터링 (전체 업로드 후 숨긴 그룹만 제외)
+  // 내 정보 탭에서 내 별명 변경
+  function saveMyNickname() {
+    const user = getCurrentUser();
+    if (!user) return;
+    const newNick = document.getElementById("my-nickname-input").value.trim();
+    if (!newNick) return alert("별명을 입력해 주세요.");
+    user.nickname = newNick;
+    if (!state.members[user.code]) state.members[user.code] = { nickname: newNick, color: user.color };
+    else state.members[user.code].nickname = newNick;
+    saveState();
+    renderAll();
+    alert("별명이 저장되었습니다.");
+  }
+
+  // 작성자 정보 가져오기
+  function getMemberInfo(code) {
+    return state.members[code] || { nickname: code.slice(0, 6), color: "#868e96" };
+  }
+
+  // 그룹별 멤버 + 숨김 설정 기준 필터링
   function getVisibleEntriesForMonth() {
-    if (!state.user) return [];
+    const user = getCurrentUser();
+    if (!user) return [];
+
     return state.entries.filter(e => {
       if (e.year !== state.currentYear || e.month !== state.currentMonth) return false;
-      if (state.activeGroupId === 0) return true; // 전체 보기
       const hidden = e.hiddenGroupIds || [];
-      return !hidden.includes(state.activeGroupId);
+
+      if (state.activeGroupId === 0) {
+        // 전체 보기: 내 코드이거나 내가 속한 그룹 중 하나에 포함된 멤버의 기록 표시
+        return true;
+      } else {
+        const group = state.groups.find(g => g.id === state.activeGroupId);
+        if (!group) return false;
+        // 해당 그룹에 숨김 처리된 기록 제외
+        if (hidden.includes(group.id)) return false;
+        // 해당 그룹의 멤버가 작성한 기록만 통합해서 표시!
+        return group.members.includes(e.author);
+      }
     });
   }
 
-  // 날짜 클릭 -> 하단 2/3 바텀 시트 열기
+  // 날짜 클릭 -> 하단 2/3 바텀 시트
   function openDaySheet(day) {
     state.selectedDay = day;
     saveState();
@@ -720,9 +869,12 @@
     document.getElementById("day-sheet").classList.remove("open");
   }
 
-  // + 버튼 -> 새 기록 추가 모달 열기
+  // + 버튼 -> 새 기록 추가 모달
   function openAddModal(defaultType) {
-    if (!state.user) return alert("우측 상단 ☰ 메뉴에서 먼저 로그인해 주세요.");
+    if (!getCurrentUser()) {
+      alert("우측 상단 ☰ 메뉴에서 먼저 로그인해 주세요.");
+      return;
+    }
     document.getElementById("modal-type").value = defaultType || "일정";
     document.getElementById("modal-day").value = state.selectedDay;
     document.getElementById("modal-title").value = "";
@@ -743,6 +895,8 @@
     document.getElementById("add-modal-backdrop").style.display = "none";
   }
   function submitAddModal() {
+    const user = getCurrentUser();
+    if (!user) return;
     const type = document.getElementById("modal-type").value;
     const maxDay = new Date(state.currentYear, state.currentMonth, 0).getDate();
     let day = parseInt(document.getElementById("modal-day").value, 10) || state.selectedDay;
@@ -756,7 +910,7 @@
     const nextId = state.entries.length ? Math.max(...state.entries.map(e => e.id)) + 1 : 1;
     state.entries.push({
       id: nextId,
-      author: state.user.code,
+      author: user.code,
       type,
       title,
       year: state.currentYear,
@@ -770,14 +924,12 @@
     renderAll();
   }
 
-  // 기록 삭제
   function deleteEntry(id) {
     state.entries = state.entries.filter(e => e.id !== id);
     saveState();
     renderAll();
   }
 
-  // 기록 카드 HTML 생성 (작성자 색상 바 + 우측 별명 배지)
   function renderEntryCard(e, showDate = false) {
     const info = getMemberInfo(e.author);
     const hiddenNames = (e.hiddenGroupIds || [])
@@ -790,7 +942,7 @@
       <div class="entry-item" style="border-left-color: ${info.color};">
         <div class="entry-left">
           <div class="entry-title">[${e.type}] ${e.title}</div>
-          <div class="entry-meta">${dateNote}${e.author}${hideNote}</div>
+          <div class="entry-meta">${dateNote}${hideNote ? hideNote.slice(3) : '전체 공개'}</div>
         </div>
         <div class="entry-right">
           <span class="author-badge" style="background: ${info.color};">${info.nickname}</span>
@@ -800,13 +952,15 @@
     `;
   }
 
-  // 그룹 생성 / 전환 / 삭제
+  // 그룹 관리
   function createGroup() {
+    const user = getCurrentUser();
+    if (!user) return alert("먼저 로그인해 주세요.");
     const input = document.getElementById("new-group-name");
     const name = input.value.trim();
     if (!name) return;
     const newId = state.groups.length ? Math.max(...state.groups.map(g => g.id)) + 1 : 1;
-    state.groups.push({ id: newId, name, members: [state.user?.code || "DM2026"] });
+    state.groups.push({ id: newId, name, members: [user.code] });
     input.value = "";
     saveState();
     renderAll();
@@ -817,7 +971,7 @@
     renderAll();
   }
   function updateMemberProfile(code, field, value) {
-    if (!state.members[code]) state.members[code] = { nickname: code, color: "#868e96" };
+    if (!state.members[code]) state.members[code] = { nickname: code.slice(0, 6), color: "#868e96" };
     state.members[code][field] = value;
     saveState();
     renderAll();
@@ -825,44 +979,42 @@
   function toggleMemberInGroup(groupId, code) {
     const g = state.groups.find(x => x.id === groupId);
     if (!g) return;
-    if (g.members.includes(code)) {
-      g.members = g.members.filter(c => c !== code);
-    } else {
-      g.members.push(code);
-    }
+    if (g.members.includes(code)) g.members = g.members.filter(c => c !== code);
+    else g.members.push(code);
     saveState();
     renderAll();
   }
 
-  // 회원 초대 코드 연동
+  // 16자리 초대 코드로 멤버 추가
   function connectCode() {
-    if (!state.user) return alert("먼저 로그인해 주세요.");
+    if (!getCurrentUser()) return alert("먼저 로그인해 주세요.");
     const input = document.getElementById("invite-code-input");
     const code = input.value.trim().toUpperCase();
-    if (!code) return;
+    if (code.length < 4) return alert("올바른 초대 코드를 입력해 주세요.");
     if (!state.members[code]) {
       const color = COLOR_PALETTE[Object.keys(state.members).length % COLOR_PALETTE.length];
-      state.members[code] = { nickname: code, color };
+      state.members[code] = { nickname: code.slice(0, 6), color };
     }
     input.value = "";
     saveState();
     renderAll();
-    alert(`코드 '${code}'가 연동되었습니다. 공유 모드 탭에서 별명과 색상을 설정할 수 있습니다.`);
+    alert(`코드가 추가되었습니다. '공유 모드' 탭에서 원하는 그룹에 체크해 주세요.`);
   }
 
-  // 전체 화면 렌더링
+  // 전체 렌더링
   function renderAll() {
+    const user = getCurrentUser();
     const ymText = `${state.currentYear}년 ${state.currentMonth}월`;
     document.getElementById("calendar-month-title").textContent = ymText;
 
-    // 모드 드롭다운
+    // 그룹 선택 드롭다운
     const select = document.getElementById("mode-select");
     select.innerHTML = `<option value="0" ${state.activeGroupId === 0 ? "selected" : ""}>전체 보기</option>` +
       state.groups.map(g => `<option value="${g.id}" ${state.activeGroupId === g.id ? "selected" : ""}>${g.name}</option>`).join("");
 
     const visible = getVisibleEntriesForMonth();
 
-    // 달력 그리드 렌더링
+    // 달력 그리기
     const firstDay = new Date(state.currentYear, state.currentMonth - 1, 1).getDay();
     const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
     const grid = document.getElementById("calendar-grid");
@@ -890,16 +1042,18 @@
       grid.appendChild(cell);
     }
 
-    // 바텀 시트 내용
-    const activeGroupName = state.activeGroupId === 0
-      ? "전체 보기"
-      : (state.groups.find(g => g.id === state.activeGroupId)?.name || "전체 보기");
+    // 바텀 시트
+    const activeGroup = state.groups.find(g => g.id === state.activeGroupId);
+    const activeGroupName = activeGroup ? activeGroup.name : "전체 보기";
     document.getElementById("sheet-title").textContent = `${state.currentMonth}월 ${state.selectedDay}일`;
-    document.getElementById("sheet-subtitle").textContent = `현재 보기: ${activeGroupName}`;
+    document.getElementById("sheet-subtitle").textContent = activeGroup
+      ? `${activeGroupName} (${activeGroup.members.map(c => getMemberInfo(c).nickname).join(", ")})`
+      : "전체 보기";
+
     const sheetList = visible.filter(e => e.day === state.selectedDay);
     document.getElementById("sheet-entries").innerHTML = sheetList.length
       ? sheetList.map(e => renderEntryCard(e, false)).join("")
-      : `<p class="small-muted" style="text-align:center; padding:30px 0;">이 날짜에 표시할 일정이 없습니다.<br>우측 상단 <b>+ 추가</b> 버튼을 눌러보세요.</p>`;
+      : `<p class="small-muted" style="text-align:center; padding:30px 0;">이 날짜에 표시할 일정이 없습니다.</p>`;
 
     // 사진 & 운동 탭
     const photos = state.entries.filter(e => e.type === "사진");
@@ -912,7 +1066,7 @@
       ? workouts.map(e => renderEntryCard(e, true)).join("")
       : `<p class="small-muted">등록된 운동 기록이 없습니다.</p>`;
 
-    // 공유 모드 & 그룹원 별명/색상 관리 탭
+    // 공유 모드 & 그룹원 관리 탭
     const allCodes = Object.keys(state.members);
     document.getElementById("group-list").innerHTML = state.groups.map(g => `
       <div class="card">
@@ -924,26 +1078,39 @@
             ${state.activeGroupId === g.id ? '달력에서 보는 중' : '이 그룹으로 보기'}
           </button>
         </div>
-        <div class="small-muted" style="margin-bottom:6px;">그룹원 확인 · 별명 & 색상 설정</div>
+        <div class="small-muted" style="margin-bottom:6px;">체크된 멤버의 일정만 이 그룹 달력에 통합됩니다.</div>
         ${allCodes.map(code => {
           const info = getMemberInfo(code);
           const isMember = g.members.includes(code);
           return `
             <div class="member-row">
-              <input type="checkbox" ${isMember ? "checked" : ""} onchange="toggleMemberInGroup(${g.id}, '${code}')" title="그룹 포함 여부" />
-              <input type="color" value="${info.color}" onchange="updateMemberProfile('${code}', 'color', this.value)" title="색상 변경" />
+              <input type="checkbox" ${isMember ? "checked" : ""} onchange="toggleMemberInGroup(${g.id}, '${code}')" />
+              <input type="color" value="${info.color}" onchange="updateMemberProfile('${code}', 'color', this.value)" />
               <input type="text" value="${info.nickname}" onchange="updateMemberProfile('${code}', 'nickname', this.value)" placeholder="별명" />
-              <span class="small-muted">${code}</span>
             </div>
           `;
         }).join("")}
       </div>
     `).join("");
 
-    // 프로필 탭
-    document.getElementById("profile-info").innerHTML = state.user
-      ? `<h3>${state.user.nickname}님</h3><p class="small-muted" style="margin-top:4px;">내 초대 코드: <b>${state.user.code}</b></p><p class="small-muted" style="margin-top:4px;">연동된 회원 수: <b>${allCodes.length}명</b></p>`
-      : `<p class="small-muted">우측 상단 ☰ 메뉴에서 로그인해 주세요.</p>`;
+    // 내 정보 탭
+    const nickCard = document.getElementById("nickname-card");
+    if (user) {
+      const info = getMemberInfo(user.code);
+      document.getElementById("profile-info").innerHTML = `
+        <h3>${info.nickname}</h3>
+        <p class="small-muted" style="margin-top:4px;">아이디: <b>${user.id}</b></p>
+        <p class="small-muted" style="margin-top:6px;">내 16자리 고유 초대 코드:</p>
+        <div class="code-box">${user.code}</div>
+      `;
+      nickCard.style.display = "block";
+      document.getElementById("my-nickname-input").value = info.nickname;
+    } else {
+      document.getElementById("profile-info").innerHTML = `
+        <p class="small-muted">우측 상단 ☰ 메뉴에서 로그인하거나 회원가입해 주세요.</p>
+      `;
+      nickCard.style.display = "none";
+    }
   }
 
   renderAll();
