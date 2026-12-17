@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>to do mate 프로토타입</title>
+  <title>to do mate</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; }
     body { background: #e9ecef; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
@@ -30,7 +30,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      z-index: 100;
+      z-index: 200;
       transition: opacity 0.4s ease;
     }
     #splash h1 {
@@ -42,43 +42,47 @@
 
     /* 상단 헤더 */
     .header {
-      height: 58px;
-      padding: 0 20px;
+      height: 54px;
+      padding: 0 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid #f1f3f5;
       background: #fff;
       z-index: 10;
+      flex-shrink: 0;
     }
-    .header-title { font-size: 19px; font-weight: 700; color: #212529; }
-    .menu-btn {
-      font-size: 24px;
+    .header-title { font-size: 18px; font-weight: 700; color: #212529; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      font-size: 22px;
       background: none;
       border: none;
       cursor: pointer;
       color: #212529;
       padding: 4px 8px;
+      border-radius: 8px;
     }
+    .icon-btn:hover { background: #f1f3f5; }
 
     /* 우측 상단 오버랩 메뉴 */
     #menu-backdrop {
       position: absolute;
       inset: 0;
       background: rgba(0,0,0,0.28);
-      z-index: 40;
+      z-index: 80;
       display: none;
     }
     #menu-card {
       position: absolute;
-      top: 56px;
-      right: 16px;
+      top: 52px;
+      right: 14px;
       width: 210px;
       background: #fff;
       border-radius: 14px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.18);
       padding: 16px;
-      z-index: 50;
+      z-index: 90;
       display: none;
     }
     #menu-card button {
@@ -91,21 +95,260 @@
       font-weight: 600;
       margin-top: 8px;
     }
-    .btn-primary { background: #ff7a00; color: #fff; }
-    .btn-outline { background: #f8f9fa; color: #333; border: 1px solid #dee2e6 !important; }
-    .btn-danger { background: #fff0f0; color: #e03131; }
+
+    /* 버튼 공통 */
+    .btn-primary { background: #ff7a00; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .btn-outline { background: #f8f9fa; color: #333; border: 1px solid #dee2e6; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .btn-danger { background: #fff0f0; color: #e03131; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .small-muted { font-size: 12px; color: #868e96; }
 
     /* 본문 영역 */
     .content {
       flex: 1;
       overflow-y: auto;
-      padding: 16px;
       background: #fafafa;
+      position: relative;
+      display: flex;
+      flex-direction: column;
     }
-    .tab-page { display: none; }
+    .tab-page { display: none; padding: 14px; }
     .tab-page.active { display: block; }
 
-    /* 공통 카드 */
+    /* 홈 탭: 화면 전체를 꽉 채우는 달력 */
+    #tab-home.active {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 10px 8px 6px;
+      background: #fff;
+      height: 100%;
+    }
+    .home-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px 8px;
+      flex-shrink: 0;
+    }
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .month-nav-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid #dee2e6;
+      background: #fff;
+      color: #333;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .month-nav-title { font-size: 15px; font-weight: 700; min-width: 92px; text-align: center; }
+    .mode-select {
+      padding: 5px 8px;
+      border-radius: 16px;
+      border: 1px solid #ffd8b3;
+      background: #fff3e6;
+      color: #ff7a00;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #868e96;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #f1f3f5;
+      flex-shrink: 0;
+    }
+    .calendar-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-auto-rows: 1fr;
+      border-left: 1px solid #f1f3f5;
+    }
+    .day-cell {
+      border-right: 1px solid #f1f3f5;
+      border-bottom: 1px solid #f1f3f5;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      overflow: hidden;
+      background: #fff;
+    }
+    .day-cell:hover { background: #fffaf5; }
+    .day-cell.empty { background: #fcfcfc; cursor: default; }
+    .day-num {
+      font-size: 12px;
+      font-weight: 600;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      margin-bottom: 2px;
+    }
+    .day-cell.selected .day-num {
+      background: #ff7a00;
+      color: #fff;
+    }
+    .cell-bars {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 0 2px;
+    }
+    .cell-bar {
+      font-size: 9px;
+      color: #fff;
+      padding: 1px 3px;
+      border-radius: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+    }
+    .cell-more {
+      font-size: 9px;
+      color: #868e96;
+      text-align: center;
+    }
+
+    /* 우측 하단 플로팅 + 버튼 */
+    .fab-add {
+      position: absolute;
+      right: 18px;
+      bottom: 82px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #ff7a00;
+      color: #fff;
+      font-size: 28px;
+      line-height: 1;
+      border: none;
+      box-shadow: 0 6px 16px rgba(255,122,0,0.4);
+      cursor: pointer;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 하단 2/3 바텀 시트 (날짜 클릭 시 열림) */
+    #sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      z-index: 50;
+      display: none;
+    }
+    #day-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 66.6%;
+      background: #fff;
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -8px 30px rgba(0,0,0,0.18);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.28s ease;
+    }
+    #day-sheet.open { transform: translateY(0); }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: #dee2e6;
+      border-radius: 4px;
+      margin: 10px auto 6px;
+    }
+    .sheet-header {
+      padding: 6px 18px 12px;
+      border-bottom: 1px solid #f1f3f5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sheet-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 18px;
+    }
+
+    /* 새 기록 추가 모달 (+ 클릭 시 새 창 느낌) */
+    #add-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    #add-modal {
+      width: 100%;
+      background: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+      max-height: 85%;
+      overflow-y: auto;
+    }
+
+    /* 일정/기록 카드 (작성자 색상 바 + 우측 별명 배지) */
+    .entry-item {
+      padding: 10px 12px;
+      border-left: 5px solid #ff7a00;
+      background: #f8f9fa;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .entry-left { flex: 1; min-width: 0; }
+    .entry-title { font-size: 14px; font-weight: 600; color: #212529; word-break: break-word; }
+    .entry-meta { font-size: 11px; color: #868e96; margin-top: 2px; }
+    .entry-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+    .author-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .delete-btn {
+      background: #fff0f0;
+      color: #e03131;
+      border: none;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 공통 카드 / 입력 */
     .card {
       background: #fff;
       border-radius: 14px;
@@ -113,93 +356,55 @@
       margin-bottom: 12px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
-    .badge {
-      display: inline-block;
-      background: #fff3e6;
-      color: #ff7a00;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 20px;
-      margin-bottom: 12px;
-    }
-
-    /* 달력 */
-    .weekdays, .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      text-align: center;
-      gap: 4px;
-    }
-    .weekdays div { font-size: 12px; color: #868e96; padding-bottom: 6px; font-weight: 600; }
-    .day-cell {
-      height: 44px;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .day-cell:hover { background: #f1f3f5; }
-    .day-cell.selected { background: #ff7a00; color: #fff; font-weight: 700; }
-    .dot { width: 5px; height: 5px; border-radius: 50%; background: #ff7a00; margin-top: 3px; }
-    .day-cell.selected .dot { background: #fff; }
-
-    /* 입력 폼 */
-    input[type="text"], input[type="number"] {
+    input[type="text"], input[type="number"], select {
       width: 100%;
       padding: 10px;
       border: 1px solid #dee2e6;
       border-radius: 8px;
       margin-top: 6px;
-      margin-bottom: 8px;
-      font-size: 14px;
-    }
-    .inline-add-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 10px;
-      margin-bottom: 6px;
-    }
-    .inline-add-row input[type="text"] {
-      margin: 0;
-      flex: 1;
-    }
-    .inline-add-row button {
-      padding: 0 14px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .toggle-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 0;
-      font-size: 14px;
-    }
-    .group-item {
-      border: 1.5px solid #eee;
-      border-radius: 12px;
-      padding: 12px;
       margin-bottom: 10px;
+      font-size: 14px;
       background: #fff;
     }
-    .group-item.active-group { border-color: #ff7a00; background: #fffaf5; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 13px;
+      border-bottom: 1px solid #f1f3f5;
+    }
+    .member-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 0;
+      border-bottom: 1px solid #f8f9fa;
+    }
+    .member-row input[type="color"] {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+    }
+    .member-row input[type="text"] {
+      margin: 0;
+      padding: 6px 8px;
+      font-size: 13px;
+      flex: 1;
+    }
 
     /* 하단 5개 탭 */
     .tab-bar {
-      height: 68px;
+      height: 66px;
       background: #fff;
       border-top: 1px solid #f1f3f5;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
+      flex-shrink: 0;
+      z-index: 20;
     }
     .tab-btn {
       background: none;
@@ -208,52 +413,20 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       font-size: 11px;
       color: #868e96;
       cursor: pointer;
     }
-    .tab-btn .icon { font-size: 20px; }
+    .tab-btn .icon { font-size: 19px; }
     .tab-btn.active { color: #ff7a00; font-weight: 700; }
-
-    .entry-item {
-      padding: 10px;
-      border-left: 3px solid #ff7a00;
-      background: #fafafa;
-      border-radius: 6px;
-      margin-top: 8px;
-      font-size: 13px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .entry-text {
-      flex: 1;
-      word-break: break-word;
-    }
-    .delete-btn {
-      background: #fff0f0;
-      color: #e03131;
-      border: none;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .delete-btn:hover { background: #ffe3e3; }
-    .small-muted { font-size: 12px; color: #868e96; }
   </style>
 </head>
 <body>
 
 <div class="phone">
   <!-- 스플래시 로딩 화면 -->
-  <div id="splash">
-    <h1>to do mate</h1>
-  </div>
+  <div id="splash"><h1>to do mate</h1></div>
 
   <!-- 우측 상단 오버랩 메뉴 -->
   <div id="menu-backdrop" onclick="toggleMenu(false)"></div>
@@ -261,82 +434,133 @@
 
   <!-- 상단 헤더 -->
   <div class="header">
-    <div class="header-title" id="header-title">2026년 12월</div>
-    <button class="menu-btn" onclick="toggleMenu(true)">☰</button>
+    <div class="header-title" id="header-title">to do mate</div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openAddModal('일정')" title="새 기록 추가">＋</button>
+      <button class="icon-btn" onclick="toggleMenu(true)" title="메뉴">☰</button>
+    </div>
   </div>
 
   <!-- 본문 영역 -->
   <div class="content">
     <!-- (1) 사진 기록 탭 -->
     <div id="tab-photo" class="tab-page">
-      <div class="card">
-        <h3>오늘의 사진 기록</h3>
-        <p class="small-muted" style="margin-top:4px;">사진 제목과 날짜를 적고 기록할 수 있습니다.</p>
-        <input type="text" id="photo-title" placeholder="예: 동기들과 저녁 식사" />
-        <input type="number" id="photo-day" value="18" min="1" max="31" placeholder="날짜 (1~31)" />
-        <button class="btn-primary" style="width:100%; padding:10px; border:none; border-radius:8px; cursor:pointer;" onclick="addEntry('사진')">사진 기록 추가</button>
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h3>사진 기록</h3>
+          <p class="small-muted">전체에 올라가며 특정 그룹에서만 숨길 수 있습니다.</p>
+        </div>
+        <button class="btn-primary" style="padding:8px 12px;" onclick="openAddModal('사진')">＋ 추가</button>
       </div>
       <div class="card" id="photo-list"></div>
     </div>
 
     <!-- (2) 운동 루틴 탭 -->
     <div id="tab-workout" class="tab-page">
-      <div class="card">
-        <h3>운동 루틴 기록</h3>
-        <input type="text" id="workout-title" placeholder="예: 벤치프레스 70kg x 8회 x 5세트" />
-        <input type="number" id="workout-day" value="18" min="1" max="31" placeholder="날짜 (1~31)" />
-        <button class="btn-primary" style="width:100%; padding:10px; border:none; border-radius:8px; cursor:pointer;" onclick="addEntry('운동')">운동 루틴 추가</button>
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h3>운동 루틴</h3>
+          <p class="small-muted">오늘 한 운동을 기록하고 공유하세요.</p>
+        </div>
+        <button class="btn-primary" style="padding:8px 12px;" onclick="openAddModal('운동')">＋ 추가</button>
       </div>
       <div class="card" id="workout-list"></div>
     </div>
 
-    <!-- (3) 중앙 홈 - 달력 탭 -->
+    <!-- (3) 중앙 홈 - 화면 전체 꽉 찬 달력 -->
     <div id="tab-home" class="tab-page active">
-      <div id="active-mode-badge" class="badge">현재 모드: 찐친 모드</div>
-      <div class="card">
-        <div class="weekdays">
-          <div style="color:#e03131">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div style="color:#1c7ed6">토</div>
+      <div class="home-top-bar">
+        <div class="month-nav">
+          <button class="month-nav-btn" onclick="changeMonth(-1)">‹</button>
+          <div class="month-nav-title" id="calendar-month-title">2026년 12월</div>
+          <button class="month-nav-btn" onclick="changeMonth(1)">›</button>
         </div>
-        <div class="calendar-grid" id="calendar-grid"></div>
+        <select class="mode-select" id="mode-select" onchange="setActiveGroup(Number(this.value))"></select>
       </div>
-      <div class="card">
-        <h4 id="selected-day-title">18일의 기록</h4>
-        <!-- 선택한 날짜 바로 일정 추가 폼 -->
-        <div class="inline-add-row">
-          <input type="text" id="home-schedule-input" placeholder="이 날짜에 새 일정 추가" onkeydown="if(event.key==='Enter') addScheduleForSelectedDay()" />
-          <button class="btn-primary" onclick="addScheduleForSelectedDay()">+ 추가</button>
-        </div>
-        <div id="day-entries"></div>
+      <div class="weekdays">
+        <div style="color:#e03131">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div style="color:#1c7ed6">토</div>
       </div>
+      <div class="calendar-grid" id="calendar-grid"></div>
     </div>
 
-    <!-- (4) 공유 모드 관리 탭 -->
+    <!-- (4) 공유 모드(그룹) 및 그룹원 별명 관리 탭 -->
     <div id="tab-share" class="tab-page">
       <div class="card">
-        <h3>새 공유 모드 만들기</h3>
-        <input type="text" id="new-group-name" placeholder="예: 헬스 크루, 대학교 동기" />
-        <button class="btn-primary" style="width:100%; padding:10px; border:none; border-radius:8px; cursor:pointer;" onclick="createGroup()">+ 모드 추가</button>
+        <h3>새 그룹(공유 모드) 만들기</h3>
+        <input type="text" id="new-group-name" placeholder="예: 가족, 대학교 동기, 헬스 크루" />
+        <button class="btn-primary" style="width:100%; padding:10px;" onclick="createGroup()">+ 그룹 추가</button>
       </div>
       <div id="group-list"></div>
     </div>
 
-    <!-- (5) 개인 정보 & 초대 코드 탭 -->
+    <!-- (5) 개인 정보 & 초대 코드 연동 탭 -->
     <div id="tab-profile" class="tab-page">
       <div class="card" id="profile-info"></div>
       <div class="card">
         <h3>회원 초대 코드 연동</h3>
-        <p class="small-muted">친구/가족의 코드를 입력해 달력을 통합합니다. (테스트: FR9911)</p>
+        <p class="small-muted">친구/가족 코드를 입력하면 달력에 함께 표시됩니다. (예: FAM777)</p>
         <input type="text" id="invite-code-input" placeholder="초대 코드 입력" />
-        <button class="btn-primary" style="width:100%; padding:10px; border:none; border-radius:8px; cursor:pointer;" onclick="connectCode()">캘린더 통합하기</button>
-      </div>
-      <div class="card">
-        <h4>연동된 회원 코드</h4>
-        <div id="connected-codes" class="small-muted" style="margin-top:8px;"></div>
+        <button class="btn-primary" style="width:100%; padding:10px;" onclick="connectCode()">캘린더 통합하기</button>
       </div>
       <div class="card">
         <h4>데이터 관리</h4>
-        <p class="small-muted" style="margin-top:4px;">브라우저에 저장된 모든 일정과 공유 모드를 초기 상태로 되돌립니다.</p>
-        <button class="btn-danger" style="width:100%; padding:10px; border:none; border-radius:8px; cursor:pointer; margin-top:8px;" onclick="resetState()">저장된 데이터 초기화</button>
+        <p class="small-muted" style="margin-top:4px;">저장된 모든 일정과 그룹 설정을 초기화합니다.</p>
+        <button class="btn-danger" style="width:100%; padding:10px; margin-top:8px;" onclick="resetState()">저장된 데이터 초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 우측 하단 플로팅 + 버튼 -->
+  <button class="fab-add" onclick="openAddModal('일정')" title="새 기록 추가">＋</button>
+
+  <!-- 날짜 클릭 시 올라오는 하단 2/3 바텀 시트 -->
+  <div id="sheet-backdrop" onclick="closeDaySheet()"></div>
+  <div id="day-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div>
+        <h3 id="sheet-title">12월 18일</h3>
+        <p class="small-muted" id="sheet-subtitle">현재 모드: 찐친 모드</p>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="btn-primary" style="padding:7px 12px; font-size:13px;" onclick="openAddModal('일정')">＋ 추가</button>
+        <button class="icon-btn" onclick="closeDaySheet()">✕</button>
+      </div>
+    </div>
+    <div class="sheet-body" id="sheet-entries"></div>
+  </div>
+
+  <!-- + 버튼 클릭 시 열리는 새 기록 추가 모달 -->
+  <div id="add-modal-backdrop" onclick="if(event.target===this) closeAddModal()">
+    <div id="add-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3>새 기록 추가</h3>
+        <button class="icon-btn" onclick="closeAddModal()">✕</button>
+      </div>
+
+      <label class="small-muted">기록 종류</label>
+      <select id="modal-type">
+        <option value="일정">일정</option>
+        <option value="운동">운동</option>
+        <option value="사진">사진</option>
+      </select>
+
+      <label class="small-muted">날짜 (일)</label>
+      <input type="number" id="modal-day" min="1" max="31" />
+
+      <label class="small-muted">내용 / 제목</label>
+      <input type="text" id="modal-title" placeholder="내용을 입력하세요" />
+
+      <div style="margin: 8px 0;">
+        <div class="small-muted" style="font-weight:700; color:#495057; margin-bottom:4px;">
+          숨길 그룹 선택 (기본: 전체 공개)
+        </div>
+        <div id="modal-hide-groups"></div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn-outline" style="flex:1; padding:11px;" onclick="closeAddModal()">취소</button>
+        <button class="btn-primary" style="flex:1; padding:11px;" onclick="submitAddModal()">저장하기</button>
       </div>
     </div>
   </div>
@@ -352,50 +576,52 @@
 </div>
 
 <script>
-  const STORAGE_KEY = "todomate_state_v1";
+  const STORAGE_KEY = "todomate_state_v2";
+  const COLOR_PALETTE = ["#ff7a00", "#1c7ed6", "#2b8a3e", "#e64980", "#7950f2", "#0ca678"];
+  let currentTab = "home";
 
-  // 기본 초기 데이터
   function getDefaultState() {
     return {
-      user: { nickname: "동민", code: "DM2026", connectedCodes: ["DM2026", "FR9911"] },
+      user: { nickname: "동민", code: "DM2026" },
+      currentYear: 2026,
+      currentMonth: 12,
       selectedDay: 18,
-      activeGroupId: 1,
+      activeGroupId: 0, // 0 = 전체 보기
+      members: {
+        "DM2026": { nickname: "나(동민)", color: "#ff7a00" },
+        "FR9911": { nickname: "민수(친구)", color: "#1c7ed6" },
+        "FAM777": { nickname: "엄마(가족)", color: "#2b8a3e" }
+      },
       groups: [
-        { id: 1, name: "찐친 모드", showSchedule: true, showWorkout: true, showPhoto: true },
-        { id: 2, name: "가족 모드", showSchedule: true, showWorkout: false, showPhoto: true }
+        { id: 1, name: "찐친 모드", members: ["DM2026", "FR9911"] },
+        { id: 2, name: "가족 모드", members: ["DM2026", "FAM777"] }
       ],
       entries: [
-        { id: 1, author: "DM2026", type: "일정", title: "전역 후 일본 여행 계획", day: 18, groupIds: [1] },
-        { id: 2, author: "DM2026", type: "운동", title: "벤치프레스 70kg x 8회 x 5세트", day: 18, groupIds: [1] },
-        { id: 3, author: "DM2026", type: "사진", title: "오늘의 셀카", day: 18, groupIds: [1, 2] },
-        { id: 4, author: "FR9911", type: "일정", title: "친구 생일 모임", day: 20, groupIds: [1] }
+        { id: 1, author: "DM2026", type: "일정", title: "전역 후 일본 여행 계획", year: 2026, month: 12, day: 18, hiddenGroupIds: [2] },
+        { id: 2, author: "DM2026", type: "운동", title: "벤치프레스 70kg x 8회 x 5세트", year: 2026, month: 12, day: 18, hiddenGroupIds: [2] },
+        { id: 3, author: "DM2026", type: "사진", title: "오늘의 저녁 식사", year: 2026, month: 12, day: 18, hiddenGroupIds: [] },
+        { id: 4, author: "FR9911", type: "일정", title: "동기 송년 모임", year: 2026, month: 12, day: 18, hiddenGroupIds: [2] },
+        { id: 5, author: "FAM777", type: "일정", title: "가족 외식", year: 2026, month: 12, day: 20, hiddenGroupIds: [1] }
       ]
     };
   }
 
-  // localStorage에서 상태 불러오기
   function loadState() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.warn("저장된 데이터를 불러오지 못했습니다.", e);
-    }
+    } catch (e) {}
     return getDefaultState();
   }
 
-  // localStorage에 상태 저장하기
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      console.warn("데이터 저장에 실패했습니다.", e);
-    }
+    } catch (e) {}
   }
 
-  // 데이터 초기화
   function resetState() {
-    if (!confirm("추가한 일정과 공유 모드를 모두 초기화할까요?")) return;
+    if (!confirm("모든 일정과 그룹 설정을 초기화할까요?")) return;
     localStorage.removeItem(STORAGE_KEY);
     state = getDefaultState();
     renderAll();
@@ -403,7 +629,7 @@
 
   let state = loadState();
 
-  // 스플래시 화면 1.5초 후 닫기
+  // 스플래시 1.5초 후 종료
   setTimeout(() => {
     const splash = document.getElementById("splash");
     splash.style.opacity = "0";
@@ -412,6 +638,8 @@
 
   // 탭 전환
   function switchTab(tab) {
+    currentTab = tab;
+    closeDaySheet();
     document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     document.getElementById("tab-" + tab).classList.add("active");
@@ -420,19 +648,29 @@
     const titles = {
       photo: "사진 기록",
       workout: "운동 루틴",
-      home: "2026년 12월",
-      share: "공유 모드",
+      home: "to do mate",
+      share: "공유 모드 · 그룹",
       profile: "내 정보"
     };
     document.getElementById("header-title").textContent = titles[tab];
     renderAll();
   }
 
+  // 월 이동
+  function changeMonth(delta) {
+    state.currentMonth += delta;
+    if (state.currentMonth < 1) { state.currentMonth = 12; state.currentYear -= 1; }
+    else if (state.currentMonth > 12) { state.currentMonth = 1; state.currentYear += 1; }
+    const maxDay = new Date(state.currentYear, state.currentMonth, 0).getDate();
+    if (state.selectedDay > maxDay) state.selectedDay = maxDay;
+    saveState();
+    renderAll();
+  }
+
   // 우측 상단 오버랩 메뉴
   function toggleMenu(show) {
-    const backdrop = document.getElementById("menu-backdrop");
+    document.getElementById("menu-backdrop").style.display = show ? "block" : "none";
     const card = document.getElementById("menu-card");
-    backdrop.style.display = show ? "block" : "none";
     card.style.display = show ? "block" : "none";
     if (!show) return;
 
@@ -450,42 +688,70 @@
       `;
     }
   }
-  function login() {
-    state.user = { nickname: "동민", code: "DM2026", connectedCodes: ["DM2026", "FR9911"] };
-    saveState();
-    toggleMenu(false);
-    renderAll();
-  }
-  function logout() {
-    state.user = null;
-    saveState();
-    toggleMenu(false);
-    renderAll();
+  function login() { state.user = { nickname: "동민", code: "DM2026" }; saveState(); toggleMenu(false); renderAll(); }
+  function logout() { state.user = null; saveState(); toggleMenu(false); renderAll(); }
+
+  // 작성자 정보 가져오기 (별명 + 색상)
+  function getMemberInfo(code) {
+    return state.members[code] || { nickname: code, color: "#868e96" };
   }
 
-  // 현재 활성 모드 기준 표시 가능 기록 필터링
-  function getVisibleEntries() {
+  // 현재 활성 그룹에서 보이는 기록 필터링 (전체 업로드 후 숨긴 그룹만 제외)
+  function getVisibleEntriesForMonth() {
     if (!state.user) return [];
-    const group = state.groups.find(g => g.id === state.activeGroupId);
-    if (!group) return [];
     return state.entries.filter(e => {
-      if (!state.user.connectedCodes.includes(e.author)) return false;
-      if (!e.groupIds.includes(group.id)) return false;
-      if (e.type === "일정" && !group.showSchedule) return false;
-      if (e.type === "운동" && !group.showWorkout) return false;
-      if (e.type === "사진" && !group.showPhoto) return false;
-      return true;
+      if (e.year !== state.currentYear || e.month !== state.currentMonth) return false;
+      if (state.activeGroupId === 0) return true; // 전체 보기
+      const hidden = e.hiddenGroupIds || [];
+      return !hidden.includes(state.activeGroupId);
     });
   }
 
-  // 기록 추가 (사진 / 운동)
-  function addEntry(type) {
-    if (!state.user) return alert("우측 상단 메뉴에서 먼저 로그인해 주세요.");
-    const titleEl = document.getElementById(type === "사진" ? "photo-title" : "workout-title");
-    const dayEl = document.getElementById(type === "사진" ? "photo-day" : "workout-day");
-    const title = titleEl.value.trim();
-    const day = parseInt(dayEl.value, 10) || state.selectedDay;
-    if (!title) return;
+  // 날짜 클릭 -> 하단 2/3 바텀 시트 열기
+  function openDaySheet(day) {
+    state.selectedDay = day;
+    saveState();
+    renderAll();
+    document.getElementById("sheet-backdrop").style.display = "block";
+    document.getElementById("day-sheet").classList.add("open");
+  }
+  function closeDaySheet() {
+    document.getElementById("sheet-backdrop").style.display = "none";
+    document.getElementById("day-sheet").classList.remove("open");
+  }
+
+  // + 버튼 -> 새 기록 추가 모달 열기
+  function openAddModal(defaultType) {
+    if (!state.user) return alert("우측 상단 ☰ 메뉴에서 먼저 로그인해 주세요.");
+    document.getElementById("modal-type").value = defaultType || "일정";
+    document.getElementById("modal-day").value = state.selectedDay;
+    document.getElementById("modal-title").value = "";
+
+    const hideWrap = document.getElementById("modal-hide-groups");
+    hideWrap.innerHTML = state.groups.length
+      ? state.groups.map(g => `
+          <label class="check-row">
+            <span>${g.name}에서 숨기기</span>
+            <input type="checkbox" class="hide-group-cb" value="${g.id}" />
+          </label>
+        `).join("")
+      : `<p class="small-muted">생성된 그룹이 없습니다.</p>`;
+
+    document.getElementById("add-modal-backdrop").style.display = "flex";
+  }
+  function closeAddModal() {
+    document.getElementById("add-modal-backdrop").style.display = "none";
+  }
+  function submitAddModal() {
+    const type = document.getElementById("modal-type").value;
+    const maxDay = new Date(state.currentYear, state.currentMonth, 0).getDate();
+    let day = parseInt(document.getElementById("modal-day").value, 10) || state.selectedDay;
+    day = Math.max(1, Math.min(maxDay, day));
+    const title = document.getElementById("modal-title").value.trim();
+    if (!title) return alert("내용을 입력해 주세요.");
+
+    const hiddenGroupIds = Array.from(document.querySelectorAll(".hide-group-cb:checked"))
+      .map(cb => Number(cb.value));
 
     const nextId = state.entries.length ? Math.max(...state.entries.map(e => e.id)) + 1 : 1;
     state.entries.push({
@@ -493,50 +759,54 @@
       author: state.user.code,
       type,
       title,
+      year: state.currentYear,
+      month: state.currentMonth,
       day,
-      groupIds: [state.activeGroupId]
+      hiddenGroupIds
     });
-    titleEl.value = "";
+    state.selectedDay = day;
     saveState();
+    closeAddModal();
     renderAll();
   }
 
-  // 홈 달력에서 선택한 날짜에 바로 일정 추가
-  function addScheduleForSelectedDay() {
-    if (!state.user) return alert("우측 상단 메뉴에서 먼저 로그인해 주세요.");
-    const input = document.getElementById("home-schedule-input");
-    const title = input.value.trim();
-    if (!title) return;
-
-    const nextId = state.entries.length ? Math.max(...state.entries.map(e => e.id)) + 1 : 1;
-    state.entries.push({
-      id: nextId,
-      author: state.user.code,
-      type: "일정",
-      title,
-      day: state.selectedDay,
-      groupIds: [state.activeGroupId]
-    });
-    input.value = "";
-    saveState();
-    renderAll();
-  }
-
-  // 개별 기록 삭제
+  // 기록 삭제
   function deleteEntry(id) {
     state.entries = state.entries.filter(e => e.id !== id);
     saveState();
     renderAll();
   }
 
-  // 공유 모드 생성 / 전환 / 토글
+  // 기록 카드 HTML 생성 (작성자 색상 바 + 우측 별명 배지)
+  function renderEntryCard(e, showDate = false) {
+    const info = getMemberInfo(e.author);
+    const hiddenNames = (e.hiddenGroupIds || [])
+      .map(gid => state.groups.find(g => g.id === gid)?.name)
+      .filter(Boolean);
+    const hideNote = hiddenNames.length ? ` · 숨김: ${hiddenNames.join(", ")}` : "";
+    const dateNote = showDate ? `${e.year}.${e.month}.${e.day} · ` : "";
+
+    return `
+      <div class="entry-item" style="border-left-color: ${info.color};">
+        <div class="entry-left">
+          <div class="entry-title">[${e.type}] ${e.title}</div>
+          <div class="entry-meta">${dateNote}${e.author}${hideNote}</div>
+        </div>
+        <div class="entry-right">
+          <span class="author-badge" style="background: ${info.color};">${info.nickname}</span>
+          <button class="delete-btn" onclick="deleteEntry(${e.id})">삭제</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // 그룹 생성 / 전환 / 삭제
   function createGroup() {
     const input = document.getElementById("new-group-name");
     const name = input.value.trim();
     if (!name) return;
     const newId = state.groups.length ? Math.max(...state.groups.map(g => g.id)) + 1 : 1;
-    state.groups.push({ id: newId, name, showSchedule: true, showWorkout: true, showPhoto: true });
-    state.activeGroupId = newId;
+    state.groups.push({ id: newId, name, members: [state.user?.code || "DM2026"] });
     input.value = "";
     saveState();
     renderAll();
@@ -546,102 +816,134 @@
     saveState();
     renderAll();
   }
-  function toggleGroupOption(id, key) {
-    const group = state.groups.find(g => g.id === id);
-    if (group) group[key] = !group[key];
+  function updateMemberProfile(code, field, value) {
+    if (!state.members[code]) state.members[code] = { nickname: code, color: "#868e96" };
+    state.members[code][field] = value;
+    saveState();
+    renderAll();
+  }
+  function toggleMemberInGroup(groupId, code) {
+    const g = state.groups.find(x => x.id === groupId);
+    if (!g) return;
+    if (g.members.includes(code)) {
+      g.members = g.members.filter(c => c !== code);
+    } else {
+      g.members.push(code);
+    }
     saveState();
     renderAll();
   }
 
-  // 회원 코드 연동
+  // 회원 초대 코드 연동
   function connectCode() {
     if (!state.user) return alert("먼저 로그인해 주세요.");
     const input = document.getElementById("invite-code-input");
     const code = input.value.trim().toUpperCase();
     if (!code) return;
-    if (!state.user.connectedCodes.includes(code)) {
-      state.user.connectedCodes.push(code);
+    if (!state.members[code]) {
+      const color = COLOR_PALETTE[Object.keys(state.members).length % COLOR_PALETTE.length];
+      state.members[code] = { nickname: code, color };
     }
     input.value = "";
     saveState();
     renderAll();
+    alert(`코드 '${code}'가 연동되었습니다. 공유 모드 탭에서 별명과 색상을 설정할 수 있습니다.`);
   }
 
-  // 화면 렌더링
+  // 전체 화면 렌더링
   function renderAll() {
-    const activeGroup = state.groups.find(g => g.id === state.activeGroupId);
-    document.getElementById("active-mode-badge").textContent =
-      activeGroup ? `현재 모드: ${activeGroup.name}` : "공유 모드 없음";
+    const ymText = `${state.currentYear}년 ${state.currentMonth}월`;
+    document.getElementById("calendar-month-title").textContent = ymText;
 
-    const visible = getVisibleEntries();
+    // 모드 드롭다운
+    const select = document.getElementById("mode-select");
+    select.innerHTML = `<option value="0" ${state.activeGroupId === 0 ? "selected" : ""}>전체 보기</option>` +
+      state.groups.map(g => `<option value="${g.id}" ${state.activeGroupId === g.id ? "selected" : ""}>${g.name}</option>`).join("");
 
-    // 달력 그리드 (2026년 12월 1일은 화요일 -> 앞에 빈칸 2개)
+    const visible = getVisibleEntriesForMonth();
+
+    // 달력 그리드 렌더링
+    const firstDay = new Date(state.currentYear, state.currentMonth - 1, 1).getDay();
+    const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
     const grid = document.getElementById("calendar-grid");
-    grid.innerHTML = "<div></div><div></div>";
-    for (let d = 1; d <= 31; d++) {
-      const hasEntry = visible.some(e => e.day === d);
+    grid.innerHTML = "";
+
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement("div");
+      empty.className = "day-cell empty";
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dayEntries = visible.filter(e => e.day === d);
       const cell = document.createElement("div");
       cell.className = "day-cell" + (d === state.selectedDay ? " selected" : "");
-      cell.innerHTML = `<span>${d}</span>${hasEntry ? '<span class="dot"></span>' : ''}`;
-      cell.onclick = () => { state.selectedDay = d; saveState(); renderAll(); };
+      cell.onclick = () => openDaySheet(d);
+
+      const barsHtml = dayEntries.slice(0, 3).map(e => {
+        const info = getMemberInfo(e.author);
+        return `<div class="cell-bar" style="background:${info.color};">${e.title}</div>`;
+      }).join("");
+      const moreHtml = dayEntries.length > 3 ? `<div class="cell-more">+${dayEntries.length - 3}</div>` : "";
+
+      cell.innerHTML = `<div class="day-num">${d}</div><div class="cell-bars">${barsHtml}${moreHtml}</div>`;
       grid.appendChild(cell);
     }
 
-    // 선택된 날짜의 기록
-    document.getElementById("selected-day-title").textContent = `${state.selectedDay}일의 기록`;
-    document.getElementById("home-schedule-input").placeholder = `${state.selectedDay}일에 새 일정 추가`;
-    const dayList = visible.filter(e => e.day === state.selectedDay);
-    document.getElementById("day-entries").innerHTML = dayList.length
-      ? dayList.map(e => `
-          <div class="entry-item">
-            <div class="entry-text"><b>[${e.type}]</b> ${e.title} <span class="small-muted">(${e.author})</span></div>
-            <button class="delete-btn" onclick="deleteEntry(${e.id})">삭제</button>
-          </div>
-        `).join("")
-      : `<p class="small-muted" style="margin-top:8px;">표시할 기록이 없습니다.</p>`;
+    // 바텀 시트 내용
+    const activeGroupName = state.activeGroupId === 0
+      ? "전체 보기"
+      : (state.groups.find(g => g.id === state.activeGroupId)?.name || "전체 보기");
+    document.getElementById("sheet-title").textContent = `${state.currentMonth}월 ${state.selectedDay}일`;
+    document.getElementById("sheet-subtitle").textContent = `현재 보기: ${activeGroupName}`;
+    const sheetList = visible.filter(e => e.day === state.selectedDay);
+    document.getElementById("sheet-entries").innerHTML = sheetList.length
+      ? sheetList.map(e => renderEntryCard(e, false)).join("")
+      : `<p class="small-muted" style="text-align:center; padding:30px 0;">이 날짜에 표시할 일정이 없습니다.<br>우측 상단 <b>+ 추가</b> 버튼을 눌러보세요.</p>`;
 
-    // 사진 & 운동 탭 목록
+    // 사진 & 운동 탭
     const photos = state.entries.filter(e => e.type === "사진");
-    document.getElementById("photo-list").innerHTML = `<h4>전체 사진 기록 (${photos.length})</h4>` +
-      photos.map(e => `
-        <div class="entry-item">
-          <div class="entry-text">${e.day}일 · ${e.title}</div>
-          <button class="delete-btn" onclick="deleteEntry(${e.id})">삭제</button>
-        </div>
-      `).join("");
+    document.getElementById("photo-list").innerHTML = photos.length
+      ? photos.map(e => renderEntryCard(e, true)).join("")
+      : `<p class="small-muted">등록된 사진 기록이 없습니다.</p>`;
 
     const workouts = state.entries.filter(e => e.type === "운동");
-    document.getElementById("workout-list").innerHTML = `<h4>전체 운동 기록 (${workouts.length})</h4>` +
-      workouts.map(e => `
-        <div class="entry-item">
-          <div class="entry-text">${e.day}일 · ${e.title}</div>
-          <button class="delete-btn" onclick="deleteEntry(${e.id})">삭제</button>
-        </div>
-      `).join("");
+    document.getElementById("workout-list").innerHTML = workouts.length
+      ? workouts.map(e => renderEntryCard(e, true)).join("")
+      : `<p class="small-muted">등록된 운동 기록이 없습니다.</p>`;
 
-    // 공유 모드 리스트
+    // 공유 모드 & 그룹원 별명/색상 관리 탭
+    const allCodes = Object.keys(state.members);
     document.getElementById("group-list").innerHTML = state.groups.map(g => `
-      <div class="group-item ${g.id === state.activeGroupId ? 'active-group' : ''}">
+      <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <b>${g.name}</b>
-          <button class="${g.id === state.activeGroupId ? 'btn-primary' : 'btn-outline'}"
-            style="padding:5px 10px; border:none; border-radius:8px; font-size:12px; cursor:pointer;"
+          <button class="${state.activeGroupId === g.id ? 'btn-primary' : 'btn-outline'}"
+            style="padding:5px 10px; font-size:12px;"
             onclick="setActiveGroup(${g.id})">
-            ${g.id === state.activeGroupId ? '선택됨' : '이 모드로 전환'}
+            ${state.activeGroupId === g.id ? '달력에서 보는 중' : '이 그룹으로 보기'}
           </button>
         </div>
-        <div class="toggle-row"><span>일정 공개</span><input type="checkbox" ${g.showSchedule ? 'checked' : ''} onchange="toggleGroupOption(${g.id}, 'showSchedule')"></div>
-        <div class="toggle-row"><span>운동 공개</span><input type="checkbox" ${g.showWorkout ? 'checked' : ''} onchange="toggleGroupOption(${g.id}, 'showWorkout')"></div>
-        <div class="toggle-row"><span>사진 공개</span><input type="checkbox" ${g.showPhoto ? 'checked' : ''} onchange="toggleGroupOption(${g.id}, 'showPhoto')"></div>
+        <div class="small-muted" style="margin-bottom:6px;">그룹원 확인 · 별명 & 색상 설정</div>
+        ${allCodes.map(code => {
+          const info = getMemberInfo(code);
+          const isMember = g.members.includes(code);
+          return `
+            <div class="member-row">
+              <input type="checkbox" ${isMember ? "checked" : ""} onchange="toggleMemberInGroup(${g.id}, '${code}')" title="그룹 포함 여부" />
+              <input type="color" value="${info.color}" onchange="updateMemberProfile('${code}', 'color', this.value)" title="색상 변경" />
+              <input type="text" value="${info.nickname}" onchange="updateMemberProfile('${code}', 'nickname', this.value)" placeholder="별명" />
+              <span class="small-muted">${code}</span>
+            </div>
+          `;
+        }).join("")}
       </div>
     `).join("");
 
     // 프로필 탭
     document.getElementById("profile-info").innerHTML = state.user
-      ? `<h3>${state.user.nickname}님</h3><p class="small-muted" style="margin-top:4px;">내 고유 초대 코드: <b>${state.user.code}</b></p>`
+      ? `<h3>${state.user.nickname}님</h3><p class="small-muted" style="margin-top:4px;">내 초대 코드: <b>${state.user.code}</b></p><p class="small-muted" style="margin-top:4px;">연동된 회원 수: <b>${allCodes.length}명</b></p>`
       : `<p class="small-muted">우측 상단 ☰ 메뉴에서 로그인해 주세요.</p>`;
-    document.getElementById("connected-codes").textContent =
-      state.user ? state.user.connectedCodes.join(", ") : "-";
   }
 
   renderAll();
