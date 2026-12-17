@@ -157,6 +157,26 @@
       margin-bottom: 8px;
       font-size: 14px;
     }
+    .inline-add-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      margin-bottom: 6px;
+    }
+    .inline-add-row input[type="text"] {
+      margin: 0;
+      flex: 1;
+    }
+    .inline-add-row button {
+      padding: 0 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
     .toggle-row {
       display: flex;
       justify-content: space-between;
@@ -203,7 +223,27 @@
       border-radius: 6px;
       margin-top: 8px;
       font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
+    .entry-text {
+      flex: 1;
+      word-break: break-word;
+    }
+    .delete-btn {
+      background: #fff0f0;
+      color: #e03131;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .delete-btn:hover { background: #ffe3e3; }
     .small-muted { font-size: 12px; color: #868e96; }
   </style>
 </head>
@@ -261,6 +301,11 @@
       </div>
       <div class="card">
         <h4 id="selected-day-title">18일의 기록</h4>
+        <!-- 선택한 날짜 바로 일정 추가 폼 -->
+        <div class="inline-add-row">
+          <input type="text" id="home-schedule-input" placeholder="이 날짜에 새 일정 추가" onkeydown="if(event.key==='Enter') addScheduleForSelectedDay()" />
+          <button class="btn-primary" onclick="addScheduleForSelectedDay()">+ 추가</button>
+        </div>
         <div id="day-entries"></div>
       </div>
     </div>
@@ -288,6 +333,11 @@
         <h4>연동된 회원 코드</h4>
         <div id="connected-codes" class="small-muted" style="margin-top:8px;"></div>
       </div>
+      <div class="card">
+        <h4>데이터 관리</h4>
+        <p class="small-muted" style="margin-top:4px;">브라우저에 저장된 모든 일정과 공유 모드를 초기 상태로 되돌립니다.</p>
+        <button class="btn-danger" style="width:100%; padding:10px; border:none; border-radius:8px; cursor:pointer; margin-top:8px;" onclick="resetState()">저장된 데이터 초기화</button>
+      </div>
     </div>
   </div>
 
@@ -302,22 +352,56 @@
 </div>
 
 <script>
-  // 앱 상태 (Swift의 TodoMateApp 구조체와 동일 구조)
-  const state = {
-    user: { nickname: "동민", code: "DM2026", connectedCodes: ["DM2026", "FR9911"] },
-    selectedDay: 18,
-    activeGroupId: 1,
-    groups: [
-      { id: 1, name: "찐친 모드", showSchedule: true, showWorkout: true, showPhoto: true },
-      { id: 2, name: "가족 모드", showSchedule: true, showWorkout: false, showPhoto: true }
-    ],
-    entries: [
-      { id: 1, author: "DM2026", type: "일정", title: "전역 후 일본 여행 계획", day: 18, groupIds: [1] },
-      { id: 2, author: "DM2026", type: "운동", title: "벤치프레스 70kg x 8회 x 5세트", day: 18, groupIds: [1] },
-      { id: 3, author: "DM2026", type: "사진", title: "오늘의 셀카", day: 18, groupIds: [1, 2] },
-      { id: 4, author: "FR9911", type: "일정", title: "친구 생일 모임", day: 20, groupIds: [1] }
-    ]
-  };
+  const STORAGE_KEY = "todomate_state_v1";
+
+  // 기본 초기 데이터
+  function getDefaultState() {
+    return {
+      user: { nickname: "동민", code: "DM2026", connectedCodes: ["DM2026", "FR9911"] },
+      selectedDay: 18,
+      activeGroupId: 1,
+      groups: [
+        { id: 1, name: "찐친 모드", showSchedule: true, showWorkout: true, showPhoto: true },
+        { id: 2, name: "가족 모드", showSchedule: true, showWorkout: false, showPhoto: true }
+      ],
+      entries: [
+        { id: 1, author: "DM2026", type: "일정", title: "전역 후 일본 여행 계획", day: 18, groupIds: [1] },
+        { id: 2, author: "DM2026", type: "운동", title: "벤치프레스 70kg x 8회 x 5세트", day: 18, groupIds: [1] },
+        { id: 3, author: "DM2026", type: "사진", title: "오늘의 셀카", day: 18, groupIds: [1, 2] },
+        { id: 4, author: "FR9911", type: "일정", title: "친구 생일 모임", day: 20, groupIds: [1] }
+      ]
+    };
+  }
+
+  // localStorage에서 상태 불러오기
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {
+      console.warn("저장된 데이터를 불러오지 못했습니다.", e);
+    }
+    return getDefaultState();
+  }
+
+  // localStorage에 상태 저장하기
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.warn("데이터 저장에 실패했습니다.", e);
+    }
+  }
+
+  // 데이터 초기화
+  function resetState() {
+    if (!confirm("추가한 일정과 공유 모드를 모두 초기화할까요?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = getDefaultState();
+    renderAll();
+  }
+
+  let state = loadState();
 
   // 스플래시 화면 1.5초 후 닫기
   setTimeout(() => {
@@ -368,11 +452,13 @@
   }
   function login() {
     state.user = { nickname: "동민", code: "DM2026", connectedCodes: ["DM2026", "FR9911"] };
+    saveState();
     toggleMenu(false);
     renderAll();
   }
   function logout() {
     state.user = null;
+    saveState();
     toggleMenu(false);
     renderAll();
   }
@@ -398,11 +484,12 @@
     const titleEl = document.getElementById(type === "사진" ? "photo-title" : "workout-title");
     const dayEl = document.getElementById(type === "사진" ? "photo-day" : "workout-day");
     const title = titleEl.value.trim();
-    const day = parseInt(dayEl.value, 10) || 18;
+    const day = parseInt(dayEl.value, 10) || state.selectedDay;
     if (!title) return;
 
+    const nextId = state.entries.length ? Math.max(...state.entries.map(e => e.id)) + 1 : 1;
     state.entries.push({
-      id: state.entries.length + 1,
+      id: nextId,
       author: state.user.code,
       type,
       title,
@@ -410,6 +497,35 @@
       groupIds: [state.activeGroupId]
     });
     titleEl.value = "";
+    saveState();
+    renderAll();
+  }
+
+  // 홈 달력에서 선택한 날짜에 바로 일정 추가
+  function addScheduleForSelectedDay() {
+    if (!state.user) return alert("우측 상단 메뉴에서 먼저 로그인해 주세요.");
+    const input = document.getElementById("home-schedule-input");
+    const title = input.value.trim();
+    if (!title) return;
+
+    const nextId = state.entries.length ? Math.max(...state.entries.map(e => e.id)) + 1 : 1;
+    state.entries.push({
+      id: nextId,
+      author: state.user.code,
+      type: "일정",
+      title,
+      day: state.selectedDay,
+      groupIds: [state.activeGroupId]
+    });
+    input.value = "";
+    saveState();
+    renderAll();
+  }
+
+  // 개별 기록 삭제
+  function deleteEntry(id) {
+    state.entries = state.entries.filter(e => e.id !== id);
+    saveState();
     renderAll();
   }
 
@@ -418,19 +534,22 @@
     const input = document.getElementById("new-group-name");
     const name = input.value.trim();
     if (!name) return;
-    const newId = state.groups.length + 1;
+    const newId = state.groups.length ? Math.max(...state.groups.map(g => g.id)) + 1 : 1;
     state.groups.push({ id: newId, name, showSchedule: true, showWorkout: true, showPhoto: true });
     state.activeGroupId = newId;
     input.value = "";
+    saveState();
     renderAll();
   }
   function setActiveGroup(id) {
     state.activeGroupId = id;
+    saveState();
     renderAll();
   }
   function toggleGroupOption(id, key) {
     const group = state.groups.find(g => g.id === id);
     if (group) group[key] = !group[key];
+    saveState();
     renderAll();
   }
 
@@ -444,6 +563,7 @@
       state.user.connectedCodes.push(code);
     }
     input.value = "";
+    saveState();
     renderAll();
   }
 
@@ -463,25 +583,41 @@
       const cell = document.createElement("div");
       cell.className = "day-cell" + (d === state.selectedDay ? " selected" : "");
       cell.innerHTML = `<span>${d}</span>${hasEntry ? '<span class="dot"></span>' : ''}`;
-      cell.onclick = () => { state.selectedDay = d; renderAll(); };
+      cell.onclick = () => { state.selectedDay = d; saveState(); renderAll(); };
       grid.appendChild(cell);
     }
 
     // 선택된 날짜의 기록
     document.getElementById("selected-day-title").textContent = `${state.selectedDay}일의 기록`;
+    document.getElementById("home-schedule-input").placeholder = `${state.selectedDay}일에 새 일정 추가`;
     const dayList = visible.filter(e => e.day === state.selectedDay);
     document.getElementById("day-entries").innerHTML = dayList.length
-      ? dayList.map(e => `<div class="entry-item"><b>[${e.type}]</b> ${e.title} <span class="small-muted">(${e.author})</span></div>`).join("")
+      ? dayList.map(e => `
+          <div class="entry-item">
+            <div class="entry-text"><b>[${e.type}]</b> ${e.title} <span class="small-muted">(${e.author})</span></div>
+            <button class="delete-btn" onclick="deleteEntry(${e.id})">삭제</button>
+          </div>
+        `).join("")
       : `<p class="small-muted" style="margin-top:8px;">표시할 기록이 없습니다.</p>`;
 
     // 사진 & 운동 탭 목록
     const photos = state.entries.filter(e => e.type === "사진");
     document.getElementById("photo-list").innerHTML = `<h4>전체 사진 기록 (${photos.length})</h4>` +
-      photos.map(e => `<div class="entry-item">${e.day}일 · ${e.title}</div>`).join("");
+      photos.map(e => `
+        <div class="entry-item">
+          <div class="entry-text">${e.day}일 · ${e.title}</div>
+          <button class="delete-btn" onclick="deleteEntry(${e.id})">삭제</button>
+        </div>
+      `).join("");
 
     const workouts = state.entries.filter(e => e.type === "운동");
     document.getElementById("workout-list").innerHTML = `<h4>전체 운동 기록 (${workouts.length})</h4>` +
-      workouts.map(e => `<div class="entry-item">${e.day}일 · ${e.title}</div>`).join("");
+      workouts.map(e => `
+        <div class="entry-item">
+          <div class="entry-text">${e.day}일 · ${e.title}</div>
+          <button class="delete-btn" onclick="deleteEntry(${e.id})">삭제</button>
+        </div>
+      `).join("");
 
     // 공유 모드 리스트
     document.getElementById("group-list").innerHTML = state.groups.map(g => `
